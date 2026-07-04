@@ -11,7 +11,8 @@ exports.createThreat = async (req, res) => {
 
         res.status(201).json({ message: 'Menace stockée avec succès', threat });
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        const statusCode = error.statusCode || 500;
+        res.status(statusCode).json({ error: error.message });
     }
 };
 
@@ -22,7 +23,8 @@ exports.getThreatById = async (req, res) => {
         if (!threat) return res.status(404).json({ message: 'Menace non trouvée' });
         res.status(200).json(threat);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        const statusCode = error.statusCode || 500;
+        res.status(statusCode).json({ error: error.message });
     }
 };
 
@@ -31,20 +33,23 @@ exports.getAllThreats = async (req, res) => {
         const threats = await Threat.find();
         res.status(200).json(threats);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        const statusCode = error.statusCode || 500;
+        res.status(statusCode).json({ error: error.message });
     }
 };
 
 exports.deleteThreat = async (req, res) => {
     try {
         const { id } = req.params;
-        await Threat.findByIdAndDelete(id);
+        const deletedThreat = await Threat.findByIdAndDelete(id);
+        if (!deletedThreat) return res.status(404).json({ message: 'Menace non trouvée' });
         
         // Supprimer de ElasticSearch
         await elasticsearchService.deleteDocument("threats", id);
 
         res.status(200).json({ message: 'Menace supprimée avec succès' });
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        const statusCode = error.statusCode || 500;
+        res.status(statusCode).json({ error: error.message });
     }
 };

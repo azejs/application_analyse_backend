@@ -22,7 +22,8 @@ exports.uploadFile = async (req, res) => {
         
         res.status(201).json({ message: 'Fichier uploadé avec succès', file });
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        const statusCode = error.statusCode || 500;
+        res.status(statusCode).json({ error: error.message });
     }
 };
 
@@ -33,7 +34,8 @@ exports.getFileById = async (req, res) => {
         if (!file) return res.status(404).json({ message: 'Fichier non trouvé' });
         res.status(200).json(file);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        const statusCode = error.statusCode || 500;
+        res.status(statusCode).json({ error: error.message });
     }
 };
 
@@ -63,6 +65,7 @@ exports.analyzeFile = async (req, res) => {
 
         res.status(200).json({ message: 'Analyse effectuée', analysis });
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        const statusCode = error.statusCode || 500;
+        res.status(statusCode).json({ error: error.message });
     }
 };

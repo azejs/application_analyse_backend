@@ -49,6 +49,17 @@ app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
+// Global error handler - catches unhandled errors from async route handlers
+app.use((err, req, res, _next) => {
+  console.error('Unhandled error:', err.message, err.stack);
+  const statusCode = err.statusCode || 500;
+  res.status(statusCode).json({
+    error: process.env.NODE_ENV === 'production'
+      ? 'Internal server error'
+      : err.message,
+  });
+});
+
 // Définition du port
 const PORT = process.env.PORT || 8000;
 
@@ -61,6 +72,7 @@ connectDB()
   })
   .catch((err) => {
     console.error('Erreur lors de la connexion à la base de données:', err);
+    process.exit(1);
   });
 
 module.exports = app;

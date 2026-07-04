@@ -116,3 +116,6 @@ ehthumbs.db
 *.njsproj
 *.sln
 *.sw?
+
+# Test coverage
+coverage/

@@ -39,7 +39,8 @@ exports.submitItem = async (req, res) => {
 
         res.status(201).json({ message: 'Soumission réussie', submission });
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        const statusCode = error.statusCode || 500;
+        res.status(statusCode).json({ error: error.message });
     }
 };
 
@@ -50,7 +51,8 @@ exports.getSubmissionById = async (req, res) => {
         if (!submission) return res.status(404).json({ message: 'Soumission non trouvée' });
         res.status(200).json(submission);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        const statusCode = error.statusCode || 500;
+        res.status(statusCode).json({ error: error.message });
     }
 };
 
@@ -59,6 +61,7 @@ exports.getAllSubmissions = async (req, res) => {
         const submissions = await Submission.find().populate('analysis_id');
         res.status(200).json(submissions);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        const statusCode = error.statusCode || 500;
+        res.status(statusCode).json({ error: error.message });
     }
 };

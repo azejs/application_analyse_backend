@@ -20,7 +20,8 @@ exports.getAnalysisResult = async (req, res) => {
         
         res.status(200).json(analysis);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        const statusCode = error.statusCode || 500;
+        res.status(statusCode).json({ error: error.message });
     }
 };
 
@@ -29,7 +30,8 @@ exports.getAllAnalyses = async (req, res) => {
         const analyses = await Analysis.find().populate('submission_id detected_threats');
         res.status(200).json(analyses);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        const statusCode = error.statusCode || 500;
+        res.status(statusCode).json({ error: error.message });
     }
 };
 
@@ -44,6 +46,7 @@ exports.deleteAnalysis = async (req, res) => {
         
         res.status(200).json({ message: 'Analyse supprimée avec succès' });
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        const statusCode = error.statusCode || 500;
+        res.status(statusCode).json({ error: error.message });
     }
 };

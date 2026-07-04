@@ -57,19 +57,18 @@ exports.signup = async (req, res) => {
 
         // Générer un token JWT
         const payload = { user: { id: user.id, role: user.role } };
-        jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN }, (err, token) => {
-            if (err) throw err;
-            // Stocker le token dans un cookie sécurisé
-            res.cookie('token', token, {
-                httpOnly: true,
-                secure: process.env.NODE_ENV === 'production',
-                sameSite: 'Strict',
-                maxAge: 3600000, // 1 heure en millisecondes
-            });
-            res.status(201).json({
-                msg: "Inscription réussie",
-                role: user.role
-            });
+        const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN });
+
+        // Stocker le token dans un cookie sécurisé
+        res.cookie('token', token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'Strict',
+            maxAge: 3600000, // 1 heure en millisecondes
+        });
+        res.status(201).json({
+            msg: "Inscription réussie",
+            role: user.role
         });
     } catch (err) {
         console.error(err.message);

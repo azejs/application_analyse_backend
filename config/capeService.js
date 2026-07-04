@@ -8,8 +8,9 @@ exports.analyzeFile = async (filePath) => {
         const response = await axios.post(`${CAPE_API_URL}/submit/file`, { filePath });
         return response.data;
     } catch (error) {
-        console.error("Erreur lors de l analyse du fichier :", error.message);
-        return { error: error.message };
+        const err = new Error(`CAPE file analysis failed: ${error.message}`);
+        err.statusCode = error.response?.status || 502;
+        throw err;
     }
 };
 
@@ -18,8 +19,9 @@ exports.analyzeUrl = async (url) => {
         const response = await axios.post(`${CAPE_API_URL}/submit/url`, { url });
         return response.data;
     } catch (error) {
-        console.error("Erreur lors de l analyse de l URL :", error.message);
-        return { error: error.message };
+        const err = new Error(`CAPE URL analysis failed: ${error.message}`);
+        err.statusCode = error.response?.status || 502;
+        throw err;
     }
 };
 
@@ -28,8 +30,9 @@ exports.analyzeDomain = async (domain) => {
         const response = await axios.post(`${CAPE_API_URL}/submit/domain`, { domain });
         return response.data;
     } catch (error) {
-        console.error("Erreur lors de l analyse du domaine :", error.message);
-        return { error: error.message };
+        const err = new Error(`CAPE domain analysis failed: ${error.message}`);
+        err.statusCode = error.response?.status || 502;
+        throw err;
     }
 };
 
@@ -38,8 +41,9 @@ exports.analyzeIp = async (ip) => {
         const response = await axios.post(`${CAPE_API_URL}/submit/ip`, { ip });
         return response.data;
     } catch (error) {
-        console.error("Erreur lors de l analyse de l IP :", error.message);
-        return { error: error.message };
+        const err = new Error(`CAPE IP analysis failed: ${error.message}`);
+        err.statusCode = error.response?.status || 502;
+        throw err;
     }
 };
 
@@ -48,7 +52,8 @@ exports.getAnalysisReport = async (id) => {
         const response = await axios.get(`${CAPE_API_URL}/report/${id}`);
         return response.data;
     } catch (error) {
-        console.error("Erreur lors de la récupération du rapport d analyse :", error.message);
-        return { error: error.message };
+        const err = new Error(`CAPE report retrieval failed: ${error.message}`);
+        err.statusCode = error.response?.status || 502;
+        throw err;
     }
 };

@@ -1,9 +1,14 @@
+require('dotenv').config();
+
+// Configuration centralisée. Aucune valeur secrète n'est codée en dur :
+// les identifiants et secrets proviennent exclusivement des variables
+// d'environnement (voir .env.example).
 module.exports = {
-    capeApiUrl: "https://capesandbox.com/apiv2/", // Remplace par l'URL réelle de l'API CAPE
-    rabbitMqUrl: "amqp://localhost",
-    mongoUri: "mongodb://localhost:27017/dbacti",
-    jwtSecret: "your-secret-key",
-    elasticSearchUrl: "http://localhost:9200",
-    serverPort: 4000,
-    logLevel: "info"
+    capeApiUrl: process.env.CAPE_API_URL || 'https://capesandbox.com/apiv2/',
+    rabbitMqUrl: process.env.RABBITMQ_URL || 'amqp://localhost',
+    mongoUri: process.env.MONGO_URI || 'mongodb://localhost:27017/dbacti',
+    jwtSecret: process.env.JWT_SECRET,
+    elasticSearchUrl: process.env.ELASTICSEARCH_URL || 'http://localhost:9200',
+    serverPort: process.env.PORT || 4000,
+    logLevel: process.env.LOG_LEVEL || 'info',
 };

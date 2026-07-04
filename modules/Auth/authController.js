@@ -33,20 +33,34 @@ exports.getCurrentUser = async (req, res) => {
 exports.signup = async (req, res) => {
   
     try {
-        const {email,firstName,lastName, password, role } = req.body;
+        const { email, firstName, lastName, password } = req.body;
+
+        // Validation des entrées et protection contre l'injection NoSQL :
+        // on exige des chaînes non vides pour éviter que des objets
+        // (ex: { "$gt": "" }) soient interprétés comme des opérateurs Mongo.
+        if (typeof email !== 'string' || typeof password !== 'string'
+            || typeof firstName !== 'string' || typeof lastName !== 'string'
+            || !email.trim() || !password || !firstName.trim() || !lastName.trim()) {
+            return res.status(400).json({
+                msg: 'firstName, lastName, email et mot de passe sont requis.',
+            });
+        }
+
         let user = await User.findOne({ email });
 
         if (user) {
             return res.status(400).json({ msg: "L'utilisateur existe déjà." });
         }
 
-        // Création d'un nouvel utilisateur avec un rôle par défaut 'user'
-        user = new User({ 
-            firstName, 
-            lastName, 
-            email, 
-            password, 
-            role: role || 'user' 
+        // Le rôle n'est jamais accepté depuis le client : tout nouvel
+        // utilisateur est créé avec le rôle 'user'. L'attribution de rôles
+        // privilégiés doit passer par un flux d'administration authentifié.
+        user = new User({
+            firstName,
+            lastName,
+            email,
+            password,
+            role: 'user',
         });
 
         // Hashage du mot de passe
@@ -83,9 +97,12 @@ exports.signup = async (req, res) => {
 exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
-   console.log("email, password reçus aux frontend",email, password);
-    // Validation pour vérifier si l'email et le mot de passe sont fournis
-    if (!email || !password) {
+
+    // Validation des entrées : on exige des chaînes non vides afin d'éviter
+    // qu'un objet (ex: { "$gt": "" }) soit interprété comme un opérateur
+    // MongoDB et permette un contournement d'authentification (injection NoSQL).
+    if (typeof email !== 'string' || typeof password !== 'string'
+      || !email.trim() || !password) {
       return res.status(400).json({ msg: "email et mot de passe sont requis." });
     }
 

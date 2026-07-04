@@ -11,11 +11,22 @@ const app = express();
 
 require('dotenv').config(); // Charger les variables d'environnement
 
+// Le secret JWT est obligatoire : sans lui, jsonwebtoken signerait/validerait
+// des jetons avec une valeur `undefined`, ce qui produirait des jetons non
+// signés et falsifiables. On arrête donc le démarrage si la variable manque.
+if (!process.env.JWT_SECRET) {
+  console.error('Variable d\'environnement JWT_SECRET manquante. Arrêt du serveur.');
+  process.exit(1);
+}
+
 // Définir si l'environnement est en production
 const isProduction = process.env.NODE_ENV === 'production';
 
-// Liste des origines autorisées (vous pouvez les ajuster en fonction de vos besoins)
-const allowedOrigins = ['http://example.com', 'http://localhost:8080','http://localhost:4000'];
+// Liste des origines autorisées. Configurable via la variable d'environnement
+// ALLOWED_ORIGINS (liste séparée par des virgules) ; sinon valeurs de dev.
+const allowedOrigins = (process.env.ALLOWED_ORIGINS
+  ? process.env.ALLOWED_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean)
+  : ['http://localhost:8080', 'http://localhost:4000']);
 
 app.use(logger('dev'));
 app.use(express.json());  // Important pour analyser le corps JSON des requêtes
